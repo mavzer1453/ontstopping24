@@ -631,6 +631,29 @@ def build_static():
     urls = "".join(f"<url><loc>{abs_url(p)}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES)
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    svc_nl = "\n".join(f"- [{s['nl']['name']}]({abs_url(svc_path(s, 'nl'))}): {s['nl']['short']}" for s in SERVICES)
+    svc_fr = "\n".join(f"- [{s['fr']['name']}]({abs_url(svc_path(s, 'fr'))}): {s['fr']['short']}" for s in SERVICES)
+    with open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(f"""# {NAME}
+
+> {NAME} is een ontstoppingsdienst die 24 uur per dag, 7 dagen per week bereikbaar is in heel West-Vlaanderen, Oost-Vlaanderen en de regio Mons (Bergen). Service in het Nederlands en het Frans. / Service de débouchage 24h/24 et 7j/7 à Mons et dans la région, ainsi qu'en Flandre-Occidentale et Orientale.
+
+- Telefoon / téléphone: {TEL_SHOW} ({TEL}), ook via WhatsApp
+- Adres: {STREET}, {PC} {TOWN}, België
+- Btw / TVA: {VAT_SHOW}
+- Openingsuren: 24/7, ook weekends en feestdagen
+
+## Diensten (NL)
+{svc_nl}
+
+## Services (FR)
+{svc_fr}
+
+## Werkgebied
+- [Alle gemeenten in Oost- en West-Vlaanderen en de regio Mons]({abs_url(T['nl']['areas'])})
+- [Zone d'intervention Mons et région]({abs_url(T['fr']['areas'])})
+- [Contact]({abs_url(T['nl']['contact'])})
+""")
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
