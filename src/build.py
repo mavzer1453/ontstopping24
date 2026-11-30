@@ -294,6 +294,8 @@ def faq_schema(faq):
 # --------------------------------------------------------------------------
 # Paginasjabloon
 # --------------------------------------------------------------------------
+import hashlib
+CSS_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css"), "rb").read()).hexdigest()[:8]
 PAGES = []  # (path, lang) voor de sitemap
 
 def page(path, lang, title, desc, body, alt=None, schema=None, noindex=False):
@@ -326,7 +328,7 @@ def page(path, lang, title, desc, body, alt=None, schema=None, noindex=False):
 <link rel="icon" href="{asset(path, "assets/logo.svg")}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="{asset(path, "assets/style.css")}">
+<link rel="stylesheet" href="{asset(path, "assets/style.css")}?v={CSS_V}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
