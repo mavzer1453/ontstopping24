@@ -248,7 +248,7 @@ T = {
    vat="Btw", addr_label="Adres", privacy_l="Privacy", breadcrumb_home="Home",
    cta_h="Verstopping? Bel ons nu, dag en nacht.", cta_p="Leg het probleem kort uit aan de telefoon en je weet meteen waar je aan toe bent.",
    faq_h="Veelgestelde vragen", causes_h="Veelvoorkomende oorzaken", steps_h="Zo gaan we te werk",
-   steps=[("Je belt ons","Dag en nacht. We bespreken meteen wat er aan de hand is."),("We komen ter plaatse","We zoeken waar de verstopping precies zit."),("Probleem opgelost","De afvoer is vrij en we controleren of alles weer normaal afloopt.")],
+   steps=[("call","Je belt ons","24/7, ook 's nachts en in het weekend."),("van","Nog dezelfde dag","Onze camionnette vertrekt naar jou."),("door","Tok tok, we zijn er","We zoeken waar de verstopping zit."),("fix","Probleem opgelost","De afvoer loopt weer vrij."),("smile","Blije klant","We controleren alles samen met jou."),("bye","En weg zijn we","Op naar de volgende klant.")],
    areas_h="Werkgebied", areas_p="Ontstopping24 werkt in heel Oost-Vlaanderen en West-Vlaanderen en in de regio Mons.",
    nearby="Ook in de buurt", region_mons="Regio Mons"),
  "fr": dict(home="fr/", lang="fr-BE", areas="fr/zone-intervention/", contact="fr/contact/", privacy="fr/confidentialite/",
@@ -258,8 +258,8 @@ T = {
    foot_services="Services", foot_area="Zone d'intervention", foot_company="Entreprise",
    vat="TVA", addr_label="Adresse", privacy_l="Confidentialité", breadcrumb_home="Accueil",
    cta_h="Un bouchon ? Appelez-nous, jour et nuit.", cta_p="Expliquez brièvement le problème au téléphone et vous savez tout de suite à quoi vous en tenir.",
-   faq_h="Questions fréquentes", causes_h="Causes fréquentes", steps_h="Notre méthode",
-   steps=[("Vous nous appelez","Jour et nuit. Nous discutons tout de suite du problème."),("Nous venons sur place","Nous localisons l'endroit exact du bouchon."),("Problème résolu","L'évacuation est libre et nous vérifions que tout s'écoule normalement.")],
+   faq_h="Questions fréquentes", causes_h="Causes fréquentes", steps_h="Comment ça se passe",
+   steps=[("call","Vous nous appelez","24h/24, même la nuit et le week-end."),("van","Le jour même","Notre camionnette se met en route."),("door","Toc toc, nous voilà","Nous localisons le bouchon."),("fix","Problème résolu","L'évacuation s'écoule à nouveau."),("smile","Client satisfait","Nous vérifions tout avec vous."),("bye","Et c'est reparti","En route vers le client suivant.")],
    areas_h="Zone d'intervention", areas_p="Ontstopping24 intervient à Mons et dans toute la région, ainsi qu'en Flandre-Occidentale et Orientale.",
    nearby="Également à proximité", region_mons="Région de Mons"),
 }
@@ -389,10 +389,26 @@ def services_grid(path, lang, city=None):
         cards.append(f'<a class="card" href="{href(path, svc_path(s, lang))}">{icon(s["icon"])}<h3>{e(name)}</h3><p>{e(d["short"])}</p><span class="more">{t["more"]} →</span></a>')
     return f'<div class="cards">{"".join(cards)}</div>'
 
+TRACK_ICONS = {
+ "call": '<path d="M14 6h6l3 8-4 3c2 4 5 7 9 9l3-4 8 3v6c0 2-2 4-4 4C21 35 9 23 9 10c0-2 2-4 5-4z"/>',
+ "van": '<path d="M4 14h22v16H4z"/><path d="M26 19h8l6 6v5H26z"/><circle cx="12" cy="32" r="3.5"/><circle cx="33" cy="32" r="3.5"/>',
+ "door": '<path d="M12 42V6h18v36"/><path d="M8 42h28"/><circle cx="25" cy="25" r="1.6"/><path d="M36 14c2 2 2 6 0 8M40 11c4 4 4 10 0 14"/>',
+ "fix": '<path d="M28 6a8 8 0 0 0-7 11L8 30a3 3 0 0 0 4 4l13-13a8 8 0 0 0 11-7l-5 3-4-1-1-4z"/>',
+ "smile": '<circle cx="22" cy="22" r="16"/><path d="M15 26c2 4 12 4 14 0"/><path d="M16 17v2M28 17v2"/>',
+ "bye": '<path d="M20 14h22v16H20z"/><path d="M20 19h-8l-6 6v5h14"/><circle cx="12" cy="32" r="3.5"/><circle cx="33" cy="32" r="3.5"/><path d="M44 18h3M44 23h4M44 28h3"/>',
+}
+VAN_SVG = ('<svg class="track-van" viewBox="0 0 60 34" aria-hidden="true"><path d="M2 6c0-2 2-4 4-4h30v24H2z" fill="#fff" stroke="#0d1b33" stroke-width="2"/>'
+           '<path d="M36 10h11l9 10v6H36z" fill="#bcd3ff" stroke="#0d1b33" stroke-width="2"/><rect x="2" y="16" width="54" height="4" fill="#e8352b"/>'
+           '<circle cx="13" cy="28" r="5" fill="#0d1b33"/><circle cx="46" cy="28" r="5" fill="#0d1b33"/></svg>')
+
 def steps_html(lang):
     t = T[lang]
-    li = "".join(f'<li><h3>{e(h)}</h3><p>{e(p)}</p></li>' for h, p in t["steps"])
-    return f'<section class="band"><div class="wrap"><h2>{t["steps_h"]}</h2><ol class="steps">{li}</ol></div></section>'
+    li = "".join(
+        f'<li style="--i:{i}"><span class="stop"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">{TRACK_ICONS[k]}</svg></span>'
+        f'<h3>{e(h)}</h3><p>{e(p)}</p></li>'
+        for i, (k, h, p) in enumerate(t["steps"]))
+    return (f'<section class="band"><div class="wrap"><h2>{t["steps_h"]}</h2>'
+            f'<div class="track"><div class="road" aria-hidden="true">{VAN_SVG}</div><ol class="stops">{li}</ol></div></div></section>')
 
 def faq_html(lang, faq):
     t = T[lang]
@@ -425,7 +441,7 @@ def build_home(lang):
         lead = "Verstopte wc, gootsteen, douche, septische put of riolering? Ontstopping24 is dag en nacht bereikbaar en komt bij je ter plaatse. Bel ons en we bespreken meteen wat er aan de hand is."
         title = "Ontstopping24 – Ontstopping 24/7 in Oost- & West-Vlaanderen"
         desc = "Ontstoppingsdienst 24/7 in Oost- en West-Vlaanderen en Mons: wc, gootsteen, douche, septische put en hogedrukreiniging van riolering. Bel 0483 39 94 64."
-        pts = ["24 uur per dag, 7 dagen per week", "Nederlands- en Franstalig", "Ook voor bedrijven en appartementen"]
+        pts = ["24 uur per dag, 7 dagen per week", "Nog dezelfde dag ter plaatse", "Nederlands- en Franstalig", "Ook voor bedrijven en appartementen"]
         why_h = "Waarom Ontstopping24?"
         why = [("Altijd bereikbaar", "Een verstopping kiest haar moment niet. Je kunt ons bellen op elk uur, ook 's nachts, in het weekend en op feestdagen."),
                ("Eerst zoeken, dan ontstoppen", "We pakken de oorzaak aan, niet alleen het symptoom. Zo blijft de afvoer ook na ons bezoek vrij."),
@@ -437,7 +453,7 @@ def build_home(lang):
         lead = "WC, évier, douche, fosse septique ou égout bouché ? Ontstopping24 est joignable jour et nuit et intervient chez vous. Appelez-nous et nous discutons tout de suite du problème."
         title = "Ontstopping24 – Débouchage 24h/24 à Mons et environs"
         desc = "Service de débouchage 24h/24 et 7j/7 à Mons et dans la région : WC, évier, douche, fosse septique et hydrocurage des égouts. Appelez le 0483 39 94 64."
-        pts = ["24h/24, 7j/7", "Francophone et néerlandophone", "Particuliers, immeubles et entreprises"]
+        pts = ["24h/24, 7j/7", "Sur place le jour même", "Francophone et néerlandophone", "Particuliers, immeubles et entreprises"]
         why_h = "Pourquoi Ontstopping24 ?"
         why = [("Toujours joignable", "Un bouchon ne choisit pas son moment. Vous pouvez nous appeler à toute heure, la nuit, le week-end et les jours fériés."),
                ("D'abord chercher, puis déboucher", "Nous traitons la cause, pas seulement le symptôme. L'évacuation reste libre après notre passage."),
