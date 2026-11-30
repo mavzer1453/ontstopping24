@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1f5eff;font-family:"Inter Display",Inter,Arial,sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.layer{position:absolute;inset:0}
+#scene{position:absolute;left:0;top:300px;width:1080px;height:1080px}
+#txt{position:absolute;left:0;right:0;top:1420px;text-align:center;color:#fff;padding:0 70px}
+#pill{display:inline-block;background:#e8352b;color:#fff;font-weight:800;font-size:40px;padding:10px 30px;border-radius:40px;margin-bottom:26px}
+#title{font-weight:800;font-size:104px;line-height:1.02;letter-spacing:-1px}
+#sub{font-weight:500;font-size:50px;line-height:1.2;color:#dfe8ff;margin-top:22px}
+#track{position:absolute;left:90px;right:90px;top:120px;height:120px}
+.dot{position:absolute;top:30px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;color:#fff;font-weight:800;font-size:28px}
+.dot.on{background:#fff;color:#1f5eff}
+#line{position:absolute;left:0;right:0;top:57px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+#fill{position:absolute;left:0;top:57px;height:6px;border-radius:3px;background:#fff}
+#brand{position:absolute;left:0;right:0;top:1780px;text-align:center;color:#fff;font-weight:800;font-size:42px;opacity:.95}
+#brand b{color:#ffd24a}
+#full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0 80px}
+</style></head>
+<body><div id="stage">
+<div id="track" class="layer"><div id="line"></div><div id="fill"></div></div>
+<svg id="scene" viewBox="0 0 1080 1080">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14306e"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>
+  <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f28"/><stop offset="1" stop-color="#211a15"/></linearGradient>
+  <linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3dbe6"/><stop offset=".5" stop-color="#8d9bb0"/><stop offset="1" stop-color="#5d6b80"/></linearGradient>
+  <linearGradient id="vanb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6f1"/></linearGradient>
+  <clipPath id="round"><rect width="1080" height="1080" rx="56"/></clipPath>
+ </defs>
+ <g clip-path="url(#round)">
+  <rect width="1080" height="700" fill="url(#sky)"/>
+  <g id="stars" fill="#fff"><circle cx="120" cy="110" r="4"/><circle cx="300" cy="70" r="3"/><circle cx="470" cy="150" r="3.5"/><circle cx="640" cy="60" r="3"/><circle cx="220" cy="250" r="2.5"/><circle cx="560" cy="260" r="2.5"/></g>
+  <g transform="translate(900 150)">
+   <circle r="90" fill="#fff"/><circle r="90" fill="none" stroke="#e8352b" stroke-width="12"/>
+   <g stroke="#0d1b33" stroke-width="5" stroke-linecap="round"><path d="M0-76v14M0 76v-14"/></g>
+   <text y="16" text-anchor="middle" font-family="Inter Display,Arial" font-weight="800" font-size="48" fill="#0d1b33">24/7</text>
+  </g>
+  <!-- house -->
+  <g>
+   <path d="M70 690V420l180-130 180 130v270z" fill="#f3efe8"/>
+   <path d="M45 432l205-152 205 152" fill="none" stroke="#e8352b" stroke-width="24" stroke-linejoin="round"/>
+   <rect id="win" x="110" y="470" width="84" height="80" rx="6" fill="#ffd66b"/>
+   <path d="M110 510h84M152 470v80" stroke="#f3efe8" stroke-width="6"/>
+   <rect id="door" x="290" y="560" width="82" height="130" rx="6" fill="#0d1b33"/>
+   <circle cx="356" cy="628" r="5" fill="#ffd66b"/>
+  </g>
+  <!-- knock -->
+  <g id="knock" opacity="0">
+   <path d="M400 440h250a28 28 0 0 1 28 28v80a28 28 0 0 1-28 28H470l-40 34 8-34h-38a28 28 0 0 1-28-28v-80a28 28 0 0 1 28-28z" fill="#fff"/>
+   <text x="525" y="530" text-anchor="middle" font-family="Inter Display,Arial" font-weight="800" font-size="58" fill="#e8352b" id="knocktxt">TOK TOK!</text>
+  </g>
+  <!-- phone -->
+  <g id="phone" opacity="0" transform="translate(250 220)">
+   <circle r="110" fill="#e8352b"/>
+   <path d="M-34-50h22l10 28-14 12c8 16 20 28 36 36l12-14 28 10v22c0 9-8 16-16 16C-12 60-60 12-60-48c0-8 7-16 16-16z" fill="#fff" transform="translate(4 4)"/>
+   <g id="waves" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M130-40a80 80 0 0 1 0 80"/><path d="M160-70a120 120 0 0 1 0 140"/></g>
+  </g>
+  <rect y="686" width="1080" height="16" fill="#3fae5a"/>
+  <rect y="702" width="1080" height="378" fill="url(#soil)"/>
+  <g fill="#4a3c33"><circle cx="60" cy="760" r="7"/><circle cx="520" cy="740" r="5"/><circle cx="980" cy="1040" r="8"/><circle cx="200" cy="1050" r="5"/><circle cx="820" cy="760" r="5"/></g>
+  <rect x="234" y="702" width="40" height="190" fill="url(#pipe)"/>
+  <rect x="0" y="880" width="1080" height="72" rx="6" fill="url(#pipe)"/>
+  <path d="M0 889h1080" stroke="#eef2f7" stroke-width="3" opacity=".8"/>
+  <g id="flow" fill="#7fd0ff"></g>
+  <path id="blob" d="M420 890c18-11 44-8 54 7 15-7 36 0 40 18-4 18-26 26-44 18-18 11-47 4-50-14-11-7-11-22 0-29z" fill="#6b4a2c"/>
+  <g id="jet" stroke="#7fd0ff" stroke-width="5" stroke-linecap="round" opacity="0"></g>
+  <g id="shaft"><rect x="690" y="702" width="56" height="178" fill="#5d6b80"/><rect x="676" y="688" width="84" height="16" rx="4" fill="#2a3446"/></g>
+  <path id="hose" d="M718 600c0 60 6 200-10 250-10 30-40 40-100 44" fill="none" stroke="#e8352b" stroke-width="12" stroke-linecap="round" opacity="0"/>
+  <circle id="nozzle" cx="606" cy="916" r="11" fill="#0d1b33" opacity="0"/>
+  <!-- van -->
+  <g id="van">
+   <g id="speed" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0"><path d="M-70 520h-90M-60 560h-130M-70 600h-80"/></g>
+   <path d="M0 470h220c16 0 28 10 34 24l38 54c5 8 8 16 8 26v26c0 10-7 18-18 18H0c-10 0-18-8-18-18v-112c0-10 8-18 18-18z" fill="url(#vanb)"/>
+   <path d="M232 484l48 66h-60c-7 0-10-4-10-10v-56z" fill="#bcd3ff"/>
+   <rect x="-18" y="566" width="318" height="18" fill="#e8352b"/>
+   <text x="10" y="540" font-family="Inter Display,Arial" font-weight="800" font-size="34" fill="#0d1b33">Ontstopping24</text>
+   <g id="w1" transform="translate(48 640)"><circle r="36" fill="#0d1b33"/><circle r="15" fill="#c8d2df"/><path d="M-15 0h30" stroke="#0d1b33" stroke-width="4"/></g>
+   <g id="w2" transform="translate(236 640)"><circle r="36" fill="#0d1b33"/><circle r="15" fill="#c8d2df"/><path d="M-15 0h30" stroke="#0d1b33" stroke-width="4"/></g>
+  </g>
+  <!-- happy -->
+  <g id="happy" opacity="0" transform="translate(330 300)">
+   <circle r="120" fill="#ffd24a"/>
+   <circle cx="-40" cy="-25" r="13" fill="#0d1b33"/><circle cx="40" cy="-25" r="13" fill="#0d1b33"/>
+   <path d="M-60 25c25 50 95 50 120 0" fill="none" stroke="#0d1b33" stroke-width="14" stroke-linecap="round"/>
+   <g fill="#ffd24a"><path d="M170-60l10 24 26 2-20 17 6 25-22-14-22 14 6-25-20-17 26-2z"/><path d="M-170 40l8 18 20 2-15 13 5 19-18-11-17 11 5-19-15-13 20-2z"/></g>
+  </g>
+ </g>
+</svg>
+<div id="txt"><div id="pill"></div><div id="title"></div><div id="sub"></div></div>
+<div id="brand">Ontstopping<b>24</b> · 0483 39 94 64</div>
+<div id="full" class="layer"></div>
+</div>
+<script>
+const LANG=(location.search.match(/lang=(\w+)/)||[])[1]||'nl';
+const L={
+ nl:{steps:[["Je belt ons","Dag en nacht, ook in het weekend."],["Nog dezelfde dag","Onze camionnette vertrekt naar jou."],["Tok tok, we zijn er!","We zoeken waar de verstopping zit."],["Probleem opgelost","De afvoer loopt weer vrij."],["Blije klant","We controleren alles samen met jou."],["En weg zijn we!","Op naar de volgende klant."]],
+  q:"Verstopping?",a:"Zo lossen wij het op.",pill:(i)=>`Stap ${i} van 6`,knock:"TOK TOK!",tag:"24/7 · nog dezelfde dag ter plaatse",call:"Bel nu",area:"Oost- &amp; West-Vlaanderen · Mons"},
+ fr:{steps:[["Vous nous appelez","Jour et nuit, même le week-end."],["Le jour même","Notre camionnette se met en route."],["Toc toc, nous voilà !","Nous localisons le bouchon."],["Problème résolu","L'évacuation s'écoule à nouveau."],["Client satisfait","Nous vérifions tout avec vous."],["Et c'est reparti !","En route vers le client suivant."]],
+  q:"Un bouchon ?",a:"Voici comment on le règle.",pill:(i)=>`Étape ${i} sur 6`,knock:"TOC TOC !",tag:"24h/24 · sur place le jour même",call:"Appelez",area:"Mons · Flandre-Occidentale et Orientale"}}[LANG];
+const STEPS=L.steps;
+const INTRO=2.6, STEP=2.7, OUTRO=3.6, TOTAL=INTRO+STEPS.length*STEP+OUTRO;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const back=x=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// track dots
+for(let i=0;i<6;i++){const d=document.createElement('div');d.className='dot';d.id='d'+i;d.style.left=(i/5*100)+'%';d.textContent=i+1;$('track').appendChild(d)}
+// jet + flow
+let j='';for(let k=0;k<5;k++){j+=`<path d="M590 ${900+k*8}h-60"/>`}$('jet').innerHTML=j;
+let f='';for(let k=0;k<9;k++){f+=`<ellipse class="fd" cx="0" cy="916" rx="16" ry="7"/>`}$('flow').innerHTML=f;
+function set(id,attr,v){$(id).setAttribute(attr,v)}
+function render(t){
+ const full=$('full');
+ // ---------- intro
+ if(t<INTRO){
+  const p=t/INTRO;
+  document.body.style.background='#0d1b33';
+  ['scene','txt','track','brand'].forEach(id=>$(id).style.opacity=0);
+  const s=back(clamp(t/0.6));
+  full.style.opacity=1;
+  full.innerHTML=`<svg width="${260*s}" height="${260*s}" viewBox="0 0 32 32" style="margin-bottom:50px"><path d="M16 2C16 2 5 14 5 20.5A11 11 0 0 0 27 20.5C27 14 16 2 16 2Z" fill="#1f5eff"/><path d="M11 21a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+   <div style="font-weight:800;font-size:130px;line-height:1;opacity:${clamp((t-.3)/.4)};transform:translateY(${(1-ease(clamp((t-.3)/.4)))*40}px)">${L.q}</div>
+   <div style="font-weight:600;font-size:60px;margin-top:40px;color:#ffd24a;opacity:${clamp((t-1.1)/.4)}">${L.a}</div>`;
+  return;
+ }
+ // ---------- outro
+ const outStart=INTRO+STEPS.length*STEP;
+ if(t>=outStart){
+  const u=t-outStart;
+  document.body.style.background='#1f5eff';
+  ['scene','txt','track','brand'].forEach(id=>$(id).style.opacity=0);
+  full.style.opacity=1;
+  const a=k=>clamp((u-k)/.35), y=k=>(1-ease(a(k)))*40;
+  full.innerHTML=`<div style="font-weight:800;font-size:120px;line-height:1;opacity:${a(0)};transform:translateY(${y(0)}px)">Ontstopping<span style="color:#ffd24a">24</span></div>
+   <div style="font-weight:600;font-size:56px;margin-top:30px;color:#dfe8ff;opacity:${a(.3)}">${L.tag}</div>
+   <div style="margin-top:90px;background:#e8352b;border-radius:40px;padding:36px 60px;opacity:${a(.6)};transform:scale(${.9+.1*back(a(.6))})">
+     <div style="font-weight:600;font-size:46px">${L.call}</div><div style="font-weight:800;font-size:104px;letter-spacing:1px">0483 39 94 64</div></div>
+   <div style="font-weight:800;font-size:60px;margin-top:70px;opacity:${a(.9)}">ontstopping24.be</div>
+   <div style="font-weight:500;font-size:42px;margin-top:24px;color:#dfe8ff;opacity:${a(1.1)}">${L.area}</div>`;
+  return;
+ }
+ // ---------- steps
+ full.style.opacity=0;full.innerHTML='';
+ document.body.style.background='#1f5eff';
+ ['scene','txt','track','brand'].forEach(id=>$(id).style.opacity=1);
+ const st=t-INTRO, i=Math.min(5,Math.floor(st/STEP)), u=st-i*STEP, q=u/STEP;
+ // text
+ const ti=clamp(u/.35), ty=(1-ease(ti))*50;
+ $('pill').textContent=L.pill(i+1);
+ $('title').textContent=STEPS[i][0];$('sub').textContent=STEPS[i][1];
+ $('txt').style.opacity=ti;$('txt').style.transform=`translateY(${ty}px)`;
+ // track
+ const prog=(i+clamp(u/STEP*1.4))/5;
+ $('fill').style.width=(clamp(Math.min(prog,i/5+clamp(u/1)*(i<5?1/5:0)))*100)+'%';
+ $('fill').style.width=(Math.min(1,i/5)*100)+'%';
+ for(let k=0;k<6;k++)$('d'+k).className='dot'+(k<=i?' on':'');
+ // defaults
+ let vanX=-420, spin=0;
+ $('phone').setAttribute('opacity',0);$('knock').setAttribute('opacity',0);$('happy').setAttribute('opacity',0);
+ $('hose').setAttribute('opacity',0);$('nozzle').setAttribute('opacity',0);$('jet').setAttribute('opacity',0);
+ $('speed').setAttribute('opacity',0);
+ let blob=1, flowOn=false;
+ const PARK=600;
+ if(i===0){
+  const s=back(clamp(u/.4)); const shake=Math.sin(u*40)*6*(u%0.8<.45?1:0);
+  set('phone','opacity',1);set('phone','transform',`translate(${520+shake} 300) scale(${s})`);
+  $('waves').setAttribute('opacity',(Math.sin(u*12)+1)/2);
+ }
+ if(i===1){
+  const p=ease(clamp(u/(STEP*.85))); vanX=-420+(PARK+420)*p; spin=u*500;
+  $('speed').setAttribute('opacity',p<.95?1:0);
+ }
+ if(i>=2&&i<=4) vanX=PARK;
+ if(i===2){
+  const s=back(clamp((u-.2)/.35)); const wob=Math.sin(u*30)*3*(u<1.6?1:0);
+  set('knock','opacity',clamp((u-.2)/.2));set('knock','transform',`translate(${wob-80} -150) translate(525 530) scale(${s}) translate(-525 -530)`);
+ }
+ if(i===3){
+  set('hose','opacity',1);set('nozzle','opacity',1);
+  set('jet','opacity',u<1.6?((Math.floor(u*12)%2)?1:.6):0);
+  blob=1-clamp((u-.3)/1.2); flowOn=u>1.2;
+ }
+ if(i===4){
+  const s=back(clamp(u/.45));
+  set('happy','opacity',1);set('happy','transform',`translate(540 300) scale(${s})`);
+ }
+ if(i===5){
+  const p=clamp((u-.25)/(STEP*.75)); vanX=PARK+(1500-PARK)*(p*p); spin=u*600;
+  $('speed').setAttribute('opacity',p>0&&p<.9?1:0);
+ }
+ if(i>3){blob=0}
+ $('blob').setAttribute('opacity',blob);$('blob').setAttribute('transform',`translate(470 910) scale(${Math.max(blob,.001)}) translate(-470 -910)`);
+ // flow drops along pipe (left to right)
+ const fds=document.querySelectorAll('.fd');
+ fds.forEach((el,k)=>{const x=((k*130+u*420)%1200)-60; el.setAttribute('cx',x); el.setAttribute('opacity',(flowOn||i>3)?.9:0)});
+ // night sky stars twinkle
+ $('stars').setAttribute('opacity',.5+.5*Math.sin(t*3));
+ $('win').setAttribute('fill',(i===0&&Math.floor(u*4)%2)?'#fff3c4':'#ffd66b');
+ $('van').setAttribute('transform',`translate(${vanX} 10)`);
+ $('w1').setAttribute('transform',`translate(48 640) rotate(${spin})`);$('w2').setAttribute('transform',`translate(236 640) rotate(${spin})`);
+ $('door').setAttribute('fill',i===2&&u>1.4?'#ffd66b':'#0d1b33');
+}
+$('knocktxt').textContent=L.knock;window.TOTAL=TOTAL;window.render=render;
+</script>
+</body></html>

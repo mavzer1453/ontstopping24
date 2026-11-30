@@ -338,6 +338,16 @@ def page(path, lang, title, desc, body, alt=None, schema=None, noindex=False):
 {cta_band(lang)}
 </main>
 {footer(path, lang)}
+<div class="langhint" id="langhint" hidden><a href="{href(path, switch_to)}" hreflang="{"fr-BE" if lang=="nl" else "nl-BE"}">{"Voir le site en français →" if lang=="nl" else "Bekijk de site in het Nederlands →"}</a><button type="button" aria-label="Sluiten / Fermer">×</button></div>
+<script>{{
+ const h=document.getElementById('langhint'),want='{"fr" if lang=="nl" else "nl"}';
+ let seen=false;try{{seen=localStorage.getItem('lh')}}catch(x){{}}
+ const langs=(navigator.languages||[navigator.language||'']).map(l=>(l||'').slice(0,2).toLowerCase());
+ if(!seen&&langs[0]===want){{h.hidden=false}}
+ h.querySelector('button').addEventListener('click',()=>{{h.hidden=true;try{{localStorage.setItem('lh','1')}}catch(x){{}}}});
+ const v=document.querySelector('video.reel');
+ if(v&&'IntersectionObserver' in window){{const io=new IntersectionObserver(es=>es.forEach(en=>{{if(en.isIntersecting){{v.play().catch(()=>{{}})}}else{{v.pause()}}}}),{{threshold:.4}});io.observe(v)}}
+}}</script>
 <div class="mbar"><a class="btn btn-call" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa" href="{WA}" rel="noopener">{t["wa"]}</a></div>
 </body>
 </html>'''
@@ -400,6 +410,24 @@ TRACK_ICONS = {
 VAN_SVG = ('<svg class="track-van" viewBox="0 0 60 34" aria-hidden="true"><path d="M2 6c0-2 2-4 4-4h30v24H2z" fill="#fff" stroke="#0d1b33" stroke-width="2"/>'
            '<path d="M36 10h11l9 10v6H36z" fill="#bcd3ff" stroke="#0d1b33" stroke-width="2"/><rect x="2" y="16" width="54" height="4" fill="#e8352b"/>'
            '<circle cx="13" cy="28" r="5" fill="#0d1b33"/><circle cx="46" cy="28" r="5" fill="#0d1b33"/></svg>')
+
+REEL = {
+ "nl": dict(h="Bekijk het in 20 seconden", p="Je belt, we komen nog dezelfde dag, en je verstopping is opgelost. Zo simpel is het.",
+            name="Zo werkt Ontstopping24", desc="Korte video: je belt Ontstopping24, we komen nog dezelfde dag langs, lossen de verstopping op en vertrekken naar de volgende klant."),
+ "fr": dict(h="Regardez en 20 secondes", p="Vous appelez, nous venons le jour même et votre bouchon est résolu. C'est aussi simple que ça.",
+            name="Comment travaille Ontstopping24", desc="Courte vidéo : vous appelez Ontstopping24, nous venons le jour même, nous débouchons et repartons vers le client suivant."),
+}
+def reel_html(path, lang):
+    r = REEL[lang]; t = T[lang]
+    return (f'<section class="band alt"><div class="wrap reel-wrap"><div class="reel-txt"><h2>{e(r["h"])}</h2><p class="sub">{e(r["p"])}</p>'
+            f'<a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a></div>'
+            f'<video class="reel" src="{asset(path, "assets/reel-" + lang + ".mp4")}" poster="{asset(path, "assets/reel-" + lang + ".jpg")}" '
+            f'controls muted loop playsinline preload="none" aria-label="{e(r["name"])}"></video></div></section>')
+def video_schema(lang):
+    r = REEL[lang]
+    return {"@type": "VideoObject", "name": r["name"], "description": r["desc"], "uploadDate": "2026-11-30",
+            "thumbnailUrl": SITE + "/assets/reel-" + lang + ".jpg", "contentUrl": SITE + "/assets/reel-" + lang + ".mp4",
+            "duration": "PT22S", "inLanguage": T[lang]["lang"], "publisher": {"@id": BIZ_ID}}
 
 def steps_html(lang):
     t = T[lang]
@@ -483,10 +511,11 @@ def build_home(lang):
 </div></section>
 <section class="band" id="{sid}"><div class="wrap"><h2>{t["services_h"]}</h2>{services_grid(path, lang)}</div></section>
 {steps_html(lang)}
+{reel_html(path, lang)}
 <section class="band blue"><div class="wrap"><h2>{why_h}</h2><div class="whys">{why_html}</div></div></section>
 <section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{area_lists(path, lang)}</div></section>
 {faq_html(lang, faq)}'''
-    page(path, lang, title, desc, body, alt=("", "fr/"), schema=[faq_schema(faq)])
+    page(path, lang, title, desc, body, alt=("", "fr/"), schema=[faq_schema(faq), video_schema(lang)])
 
 def build_service(s, lang):
     t = T[lang]; d = s[lang]; path = svc_path(s, lang)
@@ -642,6 +671,8 @@ def build_404():
 def build_static():
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css"), os.path.join(OUT, "assets", "style.css"))
+    for f in ("reel-nl.mp4", "reel-fr.mp4", "reel-nl.jpg", "reel-fr.jpg"):
+        shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", f), os.path.join(OUT, "assets", f))
     with open(os.path.join(OUT, "assets", "logo.svg"), "w") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2C16 2 5 14 5 20.5A11 11 0 0 0 27 20.5C27 14 16 2 16 2Z" fill="#1f5eff"/><path d="M11 21a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>')
     urls = "".join(f"<url><loc>{abs_url(p)}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in PAGES)

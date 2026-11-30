@@ -43,6 +43,16 @@
   <p>Ontstopping24<br>Brugsesteenweg 56<br>8531 Harelbeke<br>Btw: BE 1012.722.956</p>
   <p><a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p></div>
 </div><p class="wrap copy">© 2026 Ontstopping24</p></footer>
+<div class="langhint" id="langhint" hidden><a href="/fr/zone-intervention/" hreflang="fr-BE">Voir le site en français →</a><button type="button" aria-label="Sluiten / Fermer">×</button></div>
+<script>{
+ const h=document.getElementById('langhint'),want='fr';
+ let seen=false;try{seen=localStorage.getItem('lh')}catch(x){}
+ const langs=(navigator.languages||[navigator.language||'']).map(l=>(l||'').slice(0,2).toLowerCase());
+ if(!seen&&langs[0]===want){h.hidden=false}
+ h.querySelector('button').addEventListener('click',()=>{h.hidden=true;try{localStorage.setItem('lh','1')}catch(x){}});
+ const v=document.querySelector('video.reel');
+ if(v&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){v.play().catch(()=>{})}else{v.pause()}}),{threshold:.4});io.observe(v)}
+}</script>
 <div class="mbar"><a class="btn btn-call" href="tel:+32483399464">Bel nu: 0483 39 94 64</a><a class="btn btn-wa" href="https://wa.me/32483399464" rel="noopener">WhatsApp</a></div>
 </body>
 </html>
