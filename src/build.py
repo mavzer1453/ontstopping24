@@ -397,6 +397,9 @@ def services_grid(path, lang, city=None):
         d = s[lang]
         name = d["name"] + (f" in {city}" if city and lang == "nl" else (f" à {city}" if city else ""))
         cards.append(f'<a class="card" href="{href(path, svc_path(s, lang))}">{icon(s["icon"])}<h3>{e(name)}</h3><p>{e(d["short"])}</p><span class="more">{t["more"]} →</span></a>')
+    cta_t = "Twijfel je?" if lang == "nl" else "Vous hésitez ?"
+    cta_p = "Bel ons en leg het probleem kort uit. We zeggen je meteen wat we kunnen doen." if lang == "nl" else "Appelez-nous et décrivez le problème. Nous vous disons tout de suite ce que nous pouvons faire."
+    cards.append(f'<a class="card card-cta" href="tel:{TEL}">{mini("call","ic")}<h3>{cta_t}</h3><p>{cta_p}</p><span class="more">{TEL_SHOW} →</span></a>')
     return f'<div class="cards">{"".join(cards)}</div>'
 
 TRACK_ICONS = {
@@ -423,6 +426,10 @@ def reel_html(path, lang):
             f'<a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a></div>'
             f'<video class="reel" src="{asset(path, "assets/reel-" + lang + ".mp4")}" poster="{asset(path, "assets/reel-" + lang + ".jpg")}" '
             f'controls muted loop playsinline preload="none" aria-label="{e(r["name"])}"></video></div></section>')
+def reel_video(path, lang):
+    r = REEL[lang]
+    return (f'<video class="reel" src="{asset(path, "assets/reel-" + lang + ".mp4")}" poster="{asset(path, "assets/reel-" + lang + ".jpg")}" '
+            f'controls muted loop playsinline preload="none" aria-label="{e(r["name"])}"></video>')
 def video_schema(lang):
     r = REEL[lang]
     return {"@type": "VideoObject", "name": r["name"], "description": r["desc"], "uploadDate": "2026-11-30",
@@ -453,11 +460,52 @@ def area_lists(path, lang):
     wv = [c for c in NL_CITIES if c[1] == "West-Vlaanderen"]
     ov = [c for c in NL_CITIES if c[1] == "Oost-Vlaanderen"]
     def ul(cs, prefix, word):
-        return '<ul class="areas">' + "".join(f'<li><a href="{href(path, prefix + slugify(c[0]) + "/")}">{word} {e(c[0])}</a></li>' for c in sorted(cs)) + "</ul>"
+        return '<div class="chips">' + "".join(f'<a href="{href(path, prefix + slugify(c[0]) + "/")}" title="{word} {e(c[0])}">{e(c[0])}</a>' for c in sorted(cs)) + "</div>"
     t = T[lang]
-    return (f'<div class="area-cols"><div><h3>West-Vlaanderen</h3>{ul(wv, "ontstopping-", "Ontstopping")}</div>'
-            f'<div><h3>Oost-Vlaanderen</h3>{ul(ov, "ontstopping-", "Ontstopping")}</div>'
-            f'<div><h3>{t["region_mons"]}</h3>{ul(FR_CITIES, "debouchage-", "Débouchage")}</div></div>')
+    return (f'<div class="regions"><div class="region"><h3>West-Vlaanderen</h3>{ul(wv, "ontstopping-", "Ontstopping")}</div>'
+            f'<div class="region"><h3>Oost-Vlaanderen</h3>{ul(ov, "ontstopping-", "Ontstopping")}</div>'
+            f'<div class="region"><h3>{t["region_mons"]}</h3>{ul(FR_CITIES, "debouchage-", "Débouchage")}</div></div>')
+
+MINI = {
+ "call": '<path d="M14 6h6l3 8-4 3c2 4 5 7 9 9l3-4 8 3v6c0 2-2 4-4 4C21 35 9 23 9 10c0-2 2-4 5-4z"/>',
+ "van": '<path d="M4 14h22v16H4z"/><path d="M26 19h8l6 6v5H26z"/><circle cx="12" cy="32" r="3.5"/><circle cx="33" cy="32" r="3.5"/>',
+ "lang": '<path d="M6 8h20v14H14l-6 5v-5H6z"/><path d="M30 16h8v14h-2v5l-6-5h-8v-4"/>',
+ "drop": '<path d="M22 6S10 19 10 26a12 12 0 0 0 24 0C34 19 22 6 22 6z"/><path d="M8 8l28 30"/>',
+ "search": '<circle cx="19" cy="19" r="11"/><path d="M27 27l10 10"/>',
+ "pin": '<path d="M22 40s-12-12-12-21a12 12 0 0 1 24 0c0 9-12 21-12 21z"/><circle cx="22" cy="19" r="4.5"/>',
+}
+def mini(k, cls="mi"):
+    return f'<svg class="{cls}" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">{MINI[k]}</svg>'
+
+TRUST = {
+ "nl": [("call","24/7 bereikbaar","Ook 's nachts en in het weekend"),("van","Nog dezelfde dag","Snel bij jou ter plaatse"),("lang","NL & FR","We spreken je taal"),("drop","Zonder chemie","Veilig voor je leidingen")],
+ "fr": [("call","Joignable 24h/24","Même la nuit et le week-end"),("van","Le jour même","Rapidement chez vous"),("lang","FR & NL","Nous parlons votre langue"),("drop","Sans chimie","Sans danger pour vos tuyaux")],
+}
+def trust_html(lang):
+    items = "".join(f'<li>{mini(k)}<div><b>{e(h)}</b><span>{e(p)}</span></div></li>' for k, h, p in TRUST[lang])
+    return f'<div class="trust-band"><ul class="wrap trust">{items}</ul></div>'
+
+REGIONS_TOP = {
+ "West-Vlaanderen": ["Brugge","Kortrijk","Oostende","Roeselare","Waregem","Ieper","Harelbeke","Knokke-Heist"],
+ "Oost-Vlaanderen": ["Gent","Aalst","Sint-Niklaas","Dendermonde","Lokeren","Oudenaarde","Ronse","Eeklo"],
+}
+def region_cards(path, lang):
+    t = T[lang]
+    def chips(names, prefix):
+        return '<div class="chips">' + "".join(f'<a href="{href(path, prefix + slugify(n) + "/")}">{e(n)}</a>' for n in names) + "</div>"
+    if lang == "nl":
+        heads = ("Ontstopping in West-Vlaanderen", "Ontstopping in Oost-Vlaanderen", "Débouchage in de regio Mons")
+        more = "Alle gemeenten"
+    else:
+        heads = ("Débouchage en Flandre-Occidentale", "Débouchage en Flandre-Orientale", "Débouchage dans la région de Mons")
+        more = "Toutes les communes"
+    cards = [
+        (heads[0], chips(REGIONS_TOP["West-Vlaanderen"], "ontstopping-")),
+        (heads[1], chips(REGIONS_TOP["Oost-Vlaanderen"], "ontstopping-")),
+        (heads[2], chips([c[0] for c in FR_CITIES], "debouchage-")),
+    ]
+    html = "".join(f'<div class="region">{mini("pin","rpin")}<h3>{e(h)}</h3>{c}</div>' for h, c in cards)
+    return f'<div class="regions">{html}</div><p class="more-link"><a href="{href(path, t["areas"])}">{more} →</a></p>'
 
 # --------------------------------------------------------------------------
 # Pagina's bouwen
@@ -489,7 +537,8 @@ def build_home(lang):
                ("Deux langues, une région", "Nous vous aidons en français et en néerlandais, de Mons à la côte.")]
         scene_label = "Camionnette d'Ontstopping24 qui débouche un égout à haute pression"
     pts_html = "".join(f"<li>{e(p)}</li>" for p in pts)
-    why_html = "".join(f'<div class="why"><h3>{e(h)}</h3><p>{e(p)}</p></div>' for h, p in why)
+    why_icons = ["call", "search", "drop", "lang"]
+    why_html = "".join(f'<div class="why">{mini(why_icons[k])}<div><h3>{e(h)}</h3><p>{e(p)}</p></div></div>' for k, (h, p) in enumerate(why))
     faq = ([("Wat kost een ontstopping?", "Dat hangt af van het soort verstopping en waar ze zit. Bel ons en leg het probleem kort uit; dan krijg je vooraf een prijsindicatie."),
             ("Komen jullie ook 's nachts en in het weekend?", "Ja. Ontstopping24 is 24/7 bereikbaar, ook op zon- en feestdagen."),
             ("In welke regio werken jullie?", "In heel West-Vlaanderen en Oost-Vlaanderen, en in Mons en omgeving."),
@@ -505,15 +554,14 @@ def build_home(lang):
   <h1>{e(h1)}</h1>
   <p class="lead">{e(lead)}</p>
   <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
-  <ul class="ticks">{pts_html}</ul>
  </div>
  <div class="hero-pic">{scene(scene_label)}</div>
 </div></section>
+{trust_html(lang)}
 <section class="band" id="{sid}"><div class="wrap"><h2>{t["services_h"]}</h2>{services_grid(path, lang)}</div></section>
 {steps_html(lang)}
-{reel_html(path, lang)}
-<section class="band blue"><div class="wrap"><h2>{why_h}</h2><div class="whys">{why_html}</div></div></section>
-<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{area_lists(path, lang)}</div></section>
+<section class="band blue"><div class="wrap why-grid"><div><h2>{why_h}</h2><div class="whys">{why_html}</div></div>{reel_video(path, lang)}</div></section>
+<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{region_cards(path, lang)}</div></section>
 {faq_html(lang, faq)}'''
     page(path, lang, title, desc, body, alt=("", "fr/"), schema=[faq_schema(faq), video_schema(lang)])
 
@@ -529,12 +577,13 @@ def build_service(s, lang):
  <p class="lead">{e(d["short"])}</p>
  <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
 </div></section>
+{trust_html(lang)}
 <section class="band"><div class="wrap two">
  <div class="prose">{intro}<h2>{t["causes_h"]}</h2><ul class="ticks dark">{causes}</ul></div>
  <aside class="side"><h2>{t["services_h"]}</h2><ul>{others}</ul><p class="side-call"><a href="tel:{TEL}">{TEL_SHOW}</a><br>{e(t["always"])}</p></aside>
 </div></section>
 {steps_html(lang)}
-<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{area_lists(path, lang)}</div></section>
+<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{region_cards(path, lang)}</div></section>
 {faq_html(lang, d["faq"])}'''
     svc_schema = {"@type": "Service", "name": d["name"], "serviceType": d["name"], "provider": {"@id": BIZ_ID},
                   "areaServed": ["West-Vlaanderen", "Oost-Vlaanderen", "Mons"], "description": d["desc"]}
@@ -594,6 +643,7 @@ def build_city(city, i, lang):
  <p class="lead">{e(p1)}</p>
  <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
 </div></section>
+{trust_html(lang)}
 <section class="band"><div class="wrap"><div class="prose"><p>{e(p2)}</p>{extra}</div>
 <h2>{t["services_h"]} {"in" if lang=="nl" else "à"} {e(c)}</h2>{services_grid(path, lang, c)}</div></section>
 {steps_html(lang)}
