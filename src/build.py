@@ -362,9 +362,30 @@ def page(path, lang, title, desc, body, alt=None, schema=None, noindex=False):
     if not noindex:
         PAGES.append(path)
 
+HERO_IMG = "https://images.unsplash.com/photo-1676210134188-4c05dd172f89"
+SPLIT_IMG = "https://images.unsplash.com/photo-1676210134190-3f2c0d5cf58d"
+def uimg(base, w):
+    return f"{base}?auto=format&fit=crop&w={w}&q=70"
+def hero_img(base=HERO_IMG, lazy=False):
+    srcset = ", ".join(f"{uimg(base, w)} {w}w" for w in (640, 1000, 1400, 1920))
+    load = 'loading="lazy"' if lazy else 'fetchpriority="high"'
+    return f'<img class="hero-bg" src="{uimg(base, 1400)}" srcset="{srcset}" sizes="100vw" alt="" {load}>'
+def sh(title, sub=None):
+    return f'<div class="sh"><h2>{e(title)}</h2>' + (f'<p>{e(sub)}</p>' if sub else '') + '</div>'
+SUBS = {
+ "nl": dict(services="Van een verstopte wc tot een volledig dichtgeslibde riolering: wij lossen het op.",
+            steps="Van jouw telefoontje tot een vrije afvoer, zo eenvoudig gaat het.",
+            why="Een ontstoppingsdienst waar je op kunt rekenen, dag en nacht.",
+            faq="Staat je vraag er niet bij? Bel ons gerust."),
+ "fr": dict(services="Des toilettes bouchées à l'égout complètement obstrué : nous réglons le problème.",
+            steps="De votre appel à une évacuation libre, c'est aussi simple que ça.",
+            why="Un service de débouchage sur lequel vous pouvez compter, jour et nuit.",
+            faq="Votre question n'y est pas ? Appelez-nous."),
+}
+
 def cta_band(lang):
     t = T[lang]
-    return f'''<section class="band cta"><div class="wrap cta-in">
+    return f'''<section class="band cta">{hero_img(SPLIT_IMG, lazy=True)}<div class="wrap cta-in">
  <div><h2>{e(t["cta_h"])}</h2><p>{e(t["cta_p"])}</p></div>
  <div class="cta-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
 </div></section>'''
@@ -446,13 +467,13 @@ def steps_html(lang):
         f'<li style="--i:{i}"><span class="stop"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">{TRACK_ICONS[k]}</svg></span>'
         f'<h3>{e(h)}</h3><p>{e(p)}</p></li>'
         for i, (k, h, p) in enumerate(t["steps"]))
-    return (f'<section class="band"><div class="wrap"><h2>{t["steps_h"]}</h2>'
+    return (f'<section class="band"><div class="wrap">{sh(t["steps_h"], SUBS[lang]["steps"])}'
             f'<div class="track"><div class="road" aria-hidden="true">{VAN_SVG}</div><ol class="stops">{li}</ol></div></div></section>')
 
 def faq_html(lang, faq):
     t = T[lang]
     items = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
-    return f'<section class="band alt"><div class="wrap narrow"><h2>{t["faq_h"]}</h2>{items}</div></section>'
+    return f'<section class="band alt"><div class="wrap narrow">{sh(t["faq_h"], SUBS[lang]["faq"])}{items}</div></section>'
 
 def crumb_html(path, items):
     parts = []
@@ -565,18 +586,39 @@ def build_home(lang):
             ("Dans quelle région intervenez-vous ?", "À Mons et dans les communes voisines, ainsi que dans toute la Flandre-Occidentale et Orientale."),
             ("Que puis-je faire en attendant ?", "N'utilisez plus l'évacuation, ne tirez plus la chasse et ne versez pas de déboucheur chimique. Vous évitez ainsi débordements et dégâts.")])
     sid = "diensten" if lang == "nl" else "services"
-    body = f'''<section class="hero"><div class="wrap hero-in">
+    H = dict(
+      nl=dict(h1a="Ontstoppingsdienst 24/7 ", h1b="in Oost- & West-Vlaanderen en Mons", badge="24/7 bereikbaar · ook in het weekend",
+              checks=["Wc, gootsteen, douche en bad", "Septische put en riolering", "Hogedrukreiniging van leidingen", "Nog dezelfde dag ter plaatse"],
+              more="Onze diensten", split_h="Eén telefoontje en we zijn onderweg",
+              split_p=["Een verstopping komt altijd op het slechtste moment. Daarom is Ontstopping24 dag en nacht bereikbaar, ook in het weekend en op feestdagen. Je spreekt meteen met de vakman zelf, die je probleem inschat en nog dezelfde dag langskomt.",
+                       "We werken met professioneel materiaal, zoals ontstoppingsveren en hogedruk, en niet met agressieve chemicaliën. Zo is je afvoer niet alleen vrij, maar blijft hij dat ook."],
+              feats=[("call", "24/7 bereikbaar"), ("van", "Nog dezelfde dag ter plaatse")], img_alt="Vakman maakt de afvoer onder een gootsteen vrij"),
+      fr=dict(h1a="Service de débouchage 24h/24 ", h1b="à Mons et dans toute la région", badge="Joignable 24h/24 · même le week-end",
+              checks=["WC, évier, douche et baignoire", "Fosse septique et égouts", "Hydrocurage des canalisations", "Sur place le jour même"],
+              more="Nos services", split_h="Un seul appel et nous sommes en route",
+              split_p=["Un bouchon arrive toujours au pire moment. C'est pourquoi Ontstopping24 est joignable jour et nuit, même le week-end et les jours fériés. Vous parlez directement au technicien, qui évalue le problème et passe le jour même.",
+                       "Nous travaillons avec du matériel professionnel, comme le furet et la haute pression, et pas avec des produits chimiques agressifs. Votre évacuation est libre, et le reste."],
+              feats=[("call", "Joignable 24h/24"), ("van", "Sur place le jour même")], img_alt="Technicien qui débouche l'évacuation sous un évier"))[lang]
+    checks = "".join(f"<li>{e(c)}</li>" for c in H["checks"])
+    feats = "".join(f'<div class="feat">{mini(k)}<b>{e(x)}</b></div>' for k, x in H["feats"])
+    split_ps = "".join(f"<p>{e(p)}</p>" for p in H["split_p"])
+    split_srcset = ", ".join(f"{uimg(SPLIT_IMG, w)} {w}w" for w in (600, 900, 1200))
+    body = f'''<section class="hero">{hero_img()}<div class="wrap hero-in">
  <div class="hero-txt">
-  <h1>{e(h1)}</h1>
+  <span class="badge"><span class="dot" aria-hidden="true"></span>{e(H["badge"])}</span>
+  <h1>{e(H["h1a"])}<span class="hl">{e(H["h1b"])}</span></h1>
   <p class="lead">{e(lead)}</p>
-  <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
+  <ul class="hchecks">{checks}</ul>
+  <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a><a class="btn btn-ghost big" href="#{sid}">{e(H["more"])} →</a></div>
  </div>
 </div></section>
 {trust_html(lang)}
-<section class="band" id="{sid}"><div class="wrap"><h2>{t["services_h"]}</h2>{services_grid(path, lang)}</div></section>
+<section class="band" id="{sid}"><div class="wrap">{sh(t["services_h"], SUBS[lang]["services"])}{services_grid(path, lang)}</div></section>
+<section class="band alt"><div class="wrap split"><div class="split-img"><img src="{uimg(SPLIT_IMG, 900)}" srcset="{split_srcset}" sizes="(max-width:900px) 100vw, 560px" alt="{e(H["img_alt"])}" loading="lazy" width="900" height="675"></div>
+<div class="split-txt"><h2>{e(H["split_h"])}</h2>{split_ps}<div class="feats">{feats}</div><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a></div></div></section>
 {steps_html(lang)}
-<section class="band blue"><div class="wrap why-grid"><div><h2>{why_h}</h2><div class="whys">{why_html}</div></div>{reel_video(path, lang)}</div></section>
-<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{region_cards(path, lang)}</div></section>
+<section class="band alt"><div class="wrap">{sh(why_h, SUBS[lang]["why"])}<div class="why-grid"><div class="whys">{why_html}</div>{reel_video(path, lang)}</div></div></section>
+<section class="band"><div class="wrap">{sh(t["areas_h"], t["areas_p"])}{region_cards(path, lang)}</div></section>
 {faq_html(lang, faq)}'''
     page(path, lang, title, desc, body, alt=("", "fr/"), schema=[faq_schema(faq), video_schema(lang)])
 
@@ -586,7 +628,7 @@ def build_service(s, lang):
     intro = "".join(f"<p>{e(p)}</p>" for p in d["intro"])
     others = "".join(f'<li><a href="{href(path, svc_path(o, lang))}">{e(o[lang]["name"])}</a></li>' for o in SERVICES if o is not s)
     crumb = [(t["breadcrumb_home"], t["home"]), (d["name"], path)]
-    body = f'''<section class="hero small"><div class="wrap">
+    body = f'''<section class="hero small">{hero_img()}<div class="wrap">
  {crumb_html(path, crumb)}
  <div class="svc-head">{icon(s["icon"])}<h1>{e(d["h1"])}</h1></div>
  <p class="lead">{e(d["short"])}</p>
@@ -598,7 +640,7 @@ def build_service(s, lang):
  <aside class="side"><h2>{t["services_h"]}</h2><ul>{others}</ul><p class="side-call"><a href="tel:{TEL}">{TEL_SHOW}</a><br>{e(t["always"])}</p></aside>
 </div></section>
 {steps_html(lang)}
-<section class="band"><div class="wrap"><h2>{t["areas_h"]}</h2><p class="sub">{e(t["areas_p"])}</p>{region_cards(path, lang)}</div></section>
+<section class="band alt"><div class="wrap">{sh(t["areas_h"], t["areas_p"])}{region_cards(path, lang)}</div></section>
 {faq_html(lang, d["faq"])}'''
     svc_schema = {"@type": "Service", "name": d["name"], "serviceType": d["name"], "provider": {"@id": BIZ_ID},
                   "areaServed": ["West-Vlaanderen", "Oost-Vlaanderen", "Mons"], "description": d["desc"]}
@@ -652,7 +694,7 @@ def build_city(city, i, lang):
             secs = ", ".join(MONS_SECTIONS)
             extra = f'<p>Nous intervenons dans toute l\'entité de Mons, notamment à {e(secs)}.</p>'
         crumb = [(t["breadcrumb_home"], "fr/"), (t["areas_h"], t["areas"]), (f"Débouchage {c}", path)]
-    body = f'''<section class="hero small"><div class="wrap">
+    body = f'''<section class="hero small">{hero_img()}<div class="wrap">
  {crumb_html(path, crumb)}
  <h1>{e(h1)}</h1>
  <p class="lead">{e(p1)}</p>
@@ -660,7 +702,7 @@ def build_city(city, i, lang):
 </div></section>
 {trust_html(lang)}
 <section class="band"><div class="wrap"><div class="prose"><p>{e(p2)}</p>{extra}</div>
-<h2>{t["services_h"]} {"in" if lang=="nl" else "à"} {e(c)}</h2>{services_grid(path, lang, c)}</div></section>
+{sh(t["services_h"] + (" in " if lang=="nl" else " à ") + c)}{services_grid(path, lang, c)}</div></section>
 {steps_html(lang)}
 <section class="band"><div class="wrap"><h2>{t["nearby"]}</h2><ul class="areas inline">{near_html}<li><a href="{href(path, t["areas"])}">{"Alle gemeenten" if lang=="nl" else "Toutes les communes"} →</a></li></ul></div></section>
 {faq_html(lang, faq)}'''
@@ -681,7 +723,7 @@ def build_areas(lang):
         note = "Chaque commune cochée : nous y intervenons, 24h/24. Un doute ? Appelez-nous au 0483 39 94 64."
         lead2 = "Nous intervenons dans toute la région de Mons et dans chaque commune de Flandre-Occidentale et Orientale. Jour et nuit, sur place le jour même."
     crumb = [(t["breadcrumb_home"], t["home"]), (t["areas_h"], path)]
-    body = f'''<section class="hero small"><div class="wrap">{crumb_html(path, crumb)}<h1>{e(h1)}</h1><p class="lead">{e(lead2)}</p></div></section>
+    body = f'''<section class="hero small">{hero_img()}<div class="wrap">{crumb_html(path, crumb)}<h1>{e(h1)}</h1><p class="lead">{e(lead2)}</p></div></section>
 {trust_html(lang)}
 <section class="band"><div class="wrap">{area_lists(path, lang)}<p class="sub">{e(note)}</p></div></section>'''
     page(path, lang, title, desc, body, alt=(T["nl"]["areas"], T["fr"]["areas"]), schema=[crumbs(crumb)])
@@ -699,7 +741,7 @@ def build_contact(lang):
         h1 = "Contact"; lead = "Le plus rapide est d'appeler. Vous pouvez aussi nous envoyer un message ou une photo du problème via WhatsApp."
         lbl = ("Téléphone", "WhatsApp", "Envoyer un message", "Adresse", "Disponibilité", "24h/24, 7j/7")
     crumb = [(t["breadcrumb_home"], t["home"]), ("Contact", path)]
-    body = f'''<section class="hero small"><div class="wrap">{crumb_html(path, crumb)}<h1>{h1}</h1><p class="lead">{e(lead)}</p></div></section>
+    body = f'''<section class="hero small">{hero_img()}<div class="wrap">{crumb_html(path, crumb)}<h1>{h1}</h1><p class="lead">{e(lead)}</p></div></section>
 <section class="band"><div class="wrap"><dl class="contact">
  <div><dt>{lbl[0]}</dt><dd><a href="tel:{TEL}">{TEL_SHOW}</a></dd></div>
  <div><dt>{lbl[1]}</dt><dd><a href="{WA}" rel="noopener">{lbl[2]}</a></dd></div>
@@ -727,11 +769,11 @@ def build_privacy(lang):
                "Nous ne conservons ces données que le temps nécessaire à ces fins et à nos obligations légales (comptables). Nous ne vendons jamais vos données à des tiers.",
                "Vous avez le droit de consulter, rectifier ou faire effacer vos données. Contactez-nous au 0483 39 94 64. Vous pouvez aussi introduire une plainte auprès de l'Autorité de protection des données (www.autoriteprotectiondonnees.be).",
                "Lors du chargement des pages, des polices sont téléchargées depuis Google Fonts ; Google reçoit alors votre adresse IP."]
-    body = f'<section class="hero small"><div class="wrap"><h1>{h1}</h1></div></section><section class="band"><div class="wrap narrow prose">' + "".join(f"<p>{e(p)}</p>" for p in txt) + "</div></section>"
+    body = f'<section class="hero small">{hero_img()}<div class="wrap"><h1>{h1}</h1></div></section><section class="band"><div class="wrap narrow prose">' + "".join(f"<p>{e(p)}</p>" for p in txt) + "</div></section>"
     page(path, lang, title, desc, body, alt=(T["nl"]["privacy"], T["fr"]["privacy"]))
 
 def build_404():
-    body = f'''<section class="hero small"><div class="wrap"><h1>Pagina niet gevonden · Page introuvable</h1>
+    body = f'''<section class="hero small">{hero_img()}<div class="wrap"><h1>Pagina niet gevonden · Page introuvable</h1>
 <p class="lead">Deze pagina bestaat niet. Cette page n'existe pas.</p>
 <div class="hero-btns"><a class="btn btn-call big" href="/">Naar de homepage</a><a class="btn btn-wa big" href="/fr/">Vers l'accueil</a></div></div></section>'''
     page("404", "nl", "Pagina niet gevonden | Ontstopping24", "Pagina niet gevonden.", body, noindex=True)
