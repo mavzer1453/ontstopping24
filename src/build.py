@@ -555,7 +555,6 @@ def build_home(lang):
   <p class="lead">{e(lead)}</p>
   <div class="hero-btns"><a class="btn btn-call big" href="tel:{TEL}">{e(t["call"])}: {TEL_SHOW}</a><a class="btn btn-wa big" href="{WA}" rel="noopener">{t["wa"]}</a></div>
  </div>
- <div class="hero-pic">{scene(scene_label)}</div>
 </div></section>
 {trust_html(lang)}
 <section class="band" id="{sid}"><div class="wrap"><h2>{t["services_h"]}</h2>{services_grid(path, lang)}</div></section>
