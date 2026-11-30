@@ -325,6 +325,7 @@ def page(path, lang, title, desc, body, alt=None, schema=None, noindex=False):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{abs_url(path)}"><meta property="og:locale" content="{t["lang"].replace("-","_")}">
 <meta name="theme-color" content="#1f5eff">
+<meta name="msvalidate.01" content="494579F9D4800DE4351E0D64DB65EBE1">
 <link rel="icon" href="{asset(path, "assets/logo.svg")}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600&display=swap">
