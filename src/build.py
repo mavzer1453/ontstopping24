@@ -148,6 +148,10 @@ FR_CITIES = [
 MONS_SECTIONS = ["Ciply","Cuesmes","Flénu","Ghlin","Harmignies","Harveng","Havré","Hyon","Jemappes","Maisières","Mesvin",
                  "Nimy","Nouvelles","Obourg","Saint-Denis","Saint-Symphorien","Spiennes","Villers-Saint-Ghislain"]
 
+ALL_OV = [x.strip() for x in """Aalst, Aalter, Assenede, Berlare, Beveren-Kruibeke-Zwijndrecht, Brakel, Buggenhout, Deinze, Denderleeuw, Dendermonde, Destelbergen, Eeklo, Erpe-Mere, Evergem, Gavere, Gent, Geraardsbergen, Haaltert, Hamme, Herzele, Horebeke, Kaprijke, Kluisbergen, Kruisem, Laarne, Lebbeke, Lede, Lierde, Lievegem, Lochristi, Lokeren, Maarkedal, Maldegem, Merelbeke-Melle, Nazareth-De Pinte, Ninove, Oosterzele, Oudenaarde, Ronse, Sint-Gillis-Waas, Sint-Laureins, Sint-Lievens-Houtem, Sint-Martens-Latem, Sint-Niklaas, Stekene, Temse, Waasmunster, Wetteren, Wichelen, Wortegem-Petegem, Zele, Zelzate, Zottegem, Zulte, Zwalm""".split(",")]
+ALL_WV = [x.strip() for x in """Alveringem, Anzegem, Ardooie, Avelgem, Beernem, Blankenberge, Bredene, Brugge, Damme, De Haan, De Panne, Deerlijk, Dentergem, Diksmuide, Gistel, Harelbeke, Heuvelland, Hooglede, Houthulst, Ichtegem, Ieper, Ingelmunster, Izegem, Jabbeke, Knokke-Heist, Koekelare, Koksijde, Kortemark, Kortrijk, Kuurne, Langemark-Poelkapelle, Ledegem, Lendelede, Lichtervelde, Lo-Reninge, Menen, Mesen, Middelkerke, Moorslede, Nieuwpoort, Oostende, Oostkamp, Oostrozebeke, Oudenburg, Pittem, Poperinge, Roeselare, Spiere-Helkijn, Staden, Tielt, Torhout, Veurne, Vleteren, Waregem, Wervik, Wevelgem, Wielsbeke, Wingene, Zedelgem, Zonnebeke, Zuienkerke, Zwevegem""".split(",")]
+PAGE_ALIAS = {"Beveren-Kruibeke-Zwijndrecht": "Beveren", "Merelbeke-Melle": "Merelbeke"}
+
 def slugify(s):
     import unicodedata
     s = unicodedata.normalize("NFKD", s).encode("ascii","ignore").decode().lower()
@@ -457,14 +461,24 @@ def crumb_html(path, items):
     return '<nav class="crumbs" aria-label="Breadcrumb">' + " / ".join(parts) + "</nav>"
 
 def area_lists(path, lang):
-    wv = [c for c in NL_CITIES if c[1] == "West-Vlaanderen"]
-    ov = [c for c in NL_CITIES if c[1] == "Oost-Vlaanderen"]
-    def ul(cs, prefix, word):
-        return '<div class="chips">' + "".join(f'<a href="{href(path, prefix + slugify(c[0]) + "/")}" title="{word} {e(c[0])}">{e(c[0])}</a>' for c in sorted(cs)) + "</div>"
+    have = {c[0] for c in NL_CITIES}
+    def chips(names, prefix, word, pages):
+        out = []
+        for n in sorted(names):
+            target = PAGE_ALIAS.get(n, n)
+            if target in pages:
+                out.append(f'<a href="{href(path, prefix + slugify(target) + "/")}" title="{word} {e(n)}">{e(n)}</a>')
+            else:
+                out.append(f'<span>{e(n)}</span>')
+        return '<div class="chips">' + "".join(out) + "</div>"
     t = T[lang]
-    return (f'<div class="regions"><div class="region"><h3>West-Vlaanderen</h3>{ul(wv, "ontstopping-", "Ontstopping")}</div>'
-            f'<div class="region"><h3>Oost-Vlaanderen</h3>{ul(ov, "ontstopping-", "Ontstopping")}</div>'
-            f'<div class="region"><h3>{t["region_mons"]}</h3>{ul(FR_CITIES, "debouchage-", "Débouchage")}</div></div>')
+    fr_names = {c[0] for c in FR_CITIES}
+    mons = [c[0] for c in FR_CITIES]
+    secs = ", ".join(MONS_SECTIONS)
+    note = (f"Inclusief alle deelgemeenten van Mons: {secs}." if lang == "nl" else f"Y compris toutes les sections de Mons : {secs}.")
+    return (f'<div class="regions all"><div class="region"><h3>West-Vlaanderen <small>{len(ALL_WV)}</small></h3>{chips(ALL_WV, "ontstopping-", "Ontstopping", have)}</div>'
+            f'<div class="region"><h3>Oost-Vlaanderen <small>{len(ALL_OV)}</small></h3>{chips(ALL_OV, "ontstopping-", "Ontstopping", have)}</div>'
+            f'<div class="region"><h3>{t["region_mons"]}</h3>{chips(mons, "debouchage-", "Débouchage", fr_names)}<p class="sub small">{e(note)}</p></div></div>')
 
 MINI = {
  "call": '<path d="M14 6h6l3 8-4 3c2 4 5 7 9 9l3-4 8 3v6c0 2-2 4-4 4C21 35 9 23 9 10c0-2 2-4 5-4z"/>',
@@ -656,12 +670,12 @@ def build_areas(lang):
         title = "Werkgebied: Oost- & West-Vlaanderen en Mons | Ontstopping24"
         desc = "Ontstopping24 werkt 24/7 in alle gemeenten van West-Vlaanderen en Oost-Vlaanderen en in de regio Mons. Bekijk ons werkgebied."
         h1 = "Ons werkgebied"
-        note = "Staat jouw gemeente er niet bij? Bel ons gerust: we werken in alle gemeenten van West- en Oost-Vlaanderen."
+        note = "We werken in alle 117 steden en gemeenten van West- en Oost-Vlaanderen en in de regio Mons. Twijfel je? Bel ons gerust."
     else:
         title = "Zone d'intervention : Mons et région | Ontstopping24"
         desc = "Ontstopping24 intervient 24h/24 à Mons et dans les communes voisines, ainsi qu'en Flandre-Occidentale et Orientale."
         h1 = "Notre zone d'intervention"
-        note = "Votre commune n'est pas dans la liste ? Appelez-nous : nous intervenons dans toute la région de Mons."
+        note = "Nous intervenons dans toute la région de Mons et dans les 117 communes de Flandre-Occidentale et Orientale. Un doute ? Appelez-nous."
     crumb = [(t["breadcrumb_home"], t["home"]), (t["areas_h"], path)]
     body = f'''<section class="hero small"><div class="wrap">{crumb_html(path, crumb)}<h1>{e(h1)}</h1><p class="lead">{e(t["areas_p"])}</p></div></section>
 <section class="band"><div class="wrap">{area_lists(path, lang)}<p class="sub">{e(note)}</p></div></section>'''
