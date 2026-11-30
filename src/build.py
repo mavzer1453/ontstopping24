@@ -437,9 +437,9 @@ def area_lists(path, lang):
 def build_home(lang):
     t = T[lang]; path = t["home"]
     if lang == "nl":
-        h1 = "Ontstopping 24/7 in Oost- & West-Vlaanderen en Mons"
+        h1 = "Ontstoppingsdienst 24/7 in Oost- & West-Vlaanderen en Mons"
         lead = "Verstopte wc, gootsteen, douche, septische put of riolering? Ontstopping24 is dag en nacht bereikbaar en komt bij je ter plaatse. Bel ons en we bespreken meteen wat er aan de hand is."
-        title = "Ontstopping24 – Ontstopping 24/7 in Oost- & West-Vlaanderen"
+        title = "Ontstoppingsdienst 24/7 in Oost- & West-Vlaanderen | Ontstopping24"
         desc = "Ontstoppingsdienst 24/7 in Oost- en West-Vlaanderen en Mons: wc, gootsteen, douche, septische put en hogedrukreiniging van riolering. Bel 0483 39 94 64."
         pts = ["24 uur per dag, 7 dagen per week", "Nog dezelfde dag ter plaatse", "Nederlands- en Franstalig", "Ook voor bedrijven en appartementen"]
         why_h = "Waarom Ontstopping24?"
@@ -451,7 +451,7 @@ def build_home(lang):
     else:
         h1 = "Débouchage 24h/24 à Mons et dans toute la région"
         lead = "WC, évier, douche, fosse septique ou égout bouché ? Ontstopping24 est joignable jour et nuit et intervient chez vous. Appelez-nous et nous discutons tout de suite du problème."
-        title = "Ontstopping24 – Débouchage 24h/24 à Mons et environs"
+        title = "Service de débouchage 24h/24 à Mons et environs | Ontstopping24"
         desc = "Service de débouchage 24h/24 et 7j/7 à Mons et dans la région : WC, évier, douche, fosse septique et hydrocurage des égouts. Appelez le 0483 39 94 64."
         pts = ["24h/24, 7j/7", "Sur place le jour même", "Francophone et néerlandophone", "Particuliers, immeubles et entreprises"]
         why_h = "Pourquoi Ontstopping24 ?"
@@ -513,9 +513,9 @@ def build_service(s, lang):
          schema=[svc_schema, crumbs(crumb), faq_schema(d["faq"])])
 
 NL_INTROS = [
- "Zit je in {c} met een verstopte wc, gootsteen, douche of afvoer? Ontstopping24 is 24 uur per dag, 7 dagen per week bereikbaar en komt ter plaatse in {c} en de omliggende gemeenten.",
- "Een verstopping houdt geen rekening met de klok. Daarom staat Ontstopping24 in {c} dag en nacht klaar, ook in het weekend en op feestdagen. Bel {t} en we bespreken meteen wat er aan de hand is.",
- "Ontstopping24 helpt particulieren en bedrijven in {c} bij elke verstopping: van een toilet dat niet meer doortrekt tot een volledig dichtgeslibde riolering. We werken in heel {p}, 24/7.",
+ "Zit je in {c} met een verstopte wc, gootsteen, douche of afvoer? Ontstoppingsdienst Ontstopping24 is 24 uur per dag, 7 dagen per week bereikbaar en komt ter plaatse in {c} en de omliggende gemeenten.",
+ "Een verstopping houdt geen rekening met de klok. Daarom staat onze ontstoppingsdienst in {c} dag en nacht klaar, ook in het weekend en op feestdagen. Bel {t} en we bespreken meteen wat er aan de hand is.",
+ "Als ontstoppingsbedrijf helpt Ontstopping24 particulieren en bedrijven in {c} bij elke verstopping: van een toilet dat niet meer doortrekt tot een volledig dichtgeslibde riolering. We werken in heel {p}, 24/7.",
 ]
 FR_INTROS = [
  "WC, évier, douche ou évacuation bouchés à {c} ? Ontstopping24 est joignable 24h/24 et 7j/7 et intervient à {c} et dans les communes voisines.",
@@ -527,9 +527,9 @@ def build_city(city, i, lang):
     t = T[lang]; c, prov = city[0], city[1]
     if lang == "nl":
         path = "ontstopping-" + slugify(c) + "/"
-        title = f"Ontstopping {c} – 24/7 bereikbaar | Ontstopping24"
-        desc = f"Verstopping in {c}? Ontstopping24 ontstopt wc, gootsteen, douche, septische put en riolering in {c}, 24/7 bereikbaar. Bel 0483 39 94 64."
-        h1 = f"Ontstopping in {c}, 24/7"
+        title = f"Ontstopping {c} | Ontstoppingsdienst 24/7"
+        desc = f"Ontstoppingsdienst in {c}: Ontstopping24 ontstopt wc, gootsteen, douche, septische put en riolering, 24/7 en nog dezelfde dag. Bel 0483 39 94 64."
+        h1 = f"Ontstoppingsdienst in {c}, 24/7"
         p1 = NL_INTROS[i % 3].format(c=c, t=TEL_SHOW, p=prov)
         if c == "Harelbeke":
             p2 = f"Onze vestiging ligt aan de {STREET} in Harelbeke. Van hieruit werken we in heel West- en Oost-Vlaanderen."
@@ -544,9 +544,9 @@ def build_city(city, i, lang):
         crumb = [(t["breadcrumb_home"], ""), (t["areas_h"], t["areas"]), (f"Ontstopping {c}", path)]
     else:
         path = "debouchage-" + slugify(c) + "/"
-        title = f"Débouchage {c} 24h/24 – WC & égouts | Ontstopping24"
+        title = f"Débouchage {c} | Déboucheur 24h/24 – Ontstopping24"
         desc = f"Bouchon à {c} ? Ontstopping24 débouche WC, évier, douche, fosse septique et égouts, 24h/24 et 7j/7. Appelez le 0483 39 94 64."
-        h1 = f"Débouchage à {c}, 24h/24"
+        h1 = f"Service de débouchage à {c}, 24h/24"
         p1 = FR_INTROS[i % 3].format(c=c, t=TEL_SHOW)
         p2 = f"Nous intervenons à {c} pour les urgences comme pour l'entretien planifié de vos évacuations, en français ou en néerlandais."
         near = nearest(city, FR_CITIES)
