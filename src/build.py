@@ -295,6 +295,7 @@ def faq_schema(faq):
 # Paginasjabloon
 # --------------------------------------------------------------------------
 import hashlib
+INDEXNOW_KEY = "4f8c2a91d7e64b3a9c0e15b7a2d84f63"
 CSS_V = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css"), "rb").read()).hexdigest()[:8]
 PAGES = []  # (path, lang) voor de sitemap
 
@@ -815,7 +816,10 @@ def build_static():
 - [Contact]({abs_url(T['nl']['contact'])})
 """)
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
-        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+        bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "Google-Extended", "Applebot", "Applebot-Extended"]
+        f.write("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    with open(os.path.join(OUT, INDEXNOW_KEY + ".txt"), "w") as f:
+        f.write(INDEXNOW_KEY)
 
 if __name__ == "__main__":
     shutil.rmtree(OUT, ignore_errors=True)
