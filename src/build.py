@@ -476,8 +476,10 @@ def area_lists(path, lang):
     mons = [c[0] for c in FR_CITIES]
     secs = ", ".join(MONS_SECTIONS)
     note = (f"Inclusief alle deelgemeenten van Mons: {secs}." if lang == "nl" else f"Y compris toutes les sections de Mons : {secs}.")
-    return (f'<div class="regions all"><div class="region"><h3>West-Vlaanderen <small>{len(ALL_WV)}</small></h3>{chips(ALL_WV, "ontstopping-", "Ontstopping", have)}</div>'
-            f'<div class="region"><h3>Oost-Vlaanderen <small>{len(ALL_OV)}</small></h3>{chips(ALL_OV, "ontstopping-", "Ontstopping", have)}</div>'
+    wv_h, ov_h = ("West-Vlaanderen", "Oost-Vlaanderen") if lang == "nl" else ("Flandre-Occidentale", "Flandre-Orientale")
+    cnt = lambda L: (f"alle {len(L)} gemeenten" if lang == "nl" else f"les {len(L)} communes")
+    return (f'<div class="regions all"><div class="region"><h3>{wv_h} <small>{cnt(ALL_WV)}</small></h3>{chips(ALL_WV, "ontstopping-", "Ontstopping", have)}</div>'
+            f'<div class="region"><h3>{ov_h} <small>{cnt(ALL_OV)}</small></h3>{chips(ALL_OV, "ontstopping-", "Ontstopping", have)}</div>'
             f'<div class="region"><h3>{t["region_mons"]}</h3>{chips(mons, "debouchage-", "Débouchage", fr_names)}<p class="sub small">{e(note)}</p></div></div>')
 
 MINI = {
@@ -670,14 +672,17 @@ def build_areas(lang):
         title = "Werkgebied: Oost- & West-Vlaanderen en Mons | Ontstopping24"
         desc = "Ontstopping24 werkt 24/7 in alle gemeenten van West-Vlaanderen en Oost-Vlaanderen en in de regio Mons. Bekijk ons werkgebied."
         h1 = "Ons werkgebied"
-        note = "We werken in alle 117 steden en gemeenten van West- en Oost-Vlaanderen en in de regio Mons. Twijfel je? Bel ons gerust."
+        note = "Elke gemeente met een vinkje: daar komen we, 24/7. Twijfel je? Bel ons gerust op 0483 39 94 64."
+        lead2 = "We komen in elke stad en gemeente van West-Vlaanderen en Oost-Vlaanderen, en in de hele regio Mons. Dag en nacht, en nog dezelfde dag ter plaatse."
     else:
         title = "Zone d'intervention : Mons et région | Ontstopping24"
         desc = "Ontstopping24 intervient 24h/24 à Mons et dans les communes voisines, ainsi qu'en Flandre-Occidentale et Orientale."
         h1 = "Notre zone d'intervention"
-        note = "Nous intervenons dans toute la région de Mons et dans les 117 communes de Flandre-Occidentale et Orientale. Un doute ? Appelez-nous."
+        note = "Chaque commune cochée : nous y intervenons, 24h/24. Un doute ? Appelez-nous au 0483 39 94 64."
+        lead2 = "Nous intervenons dans toute la région de Mons et dans chaque commune de Flandre-Occidentale et Orientale. Jour et nuit, sur place le jour même."
     crumb = [(t["breadcrumb_home"], t["home"]), (t["areas_h"], path)]
-    body = f'''<section class="hero small"><div class="wrap">{crumb_html(path, crumb)}<h1>{e(h1)}</h1><p class="lead">{e(t["areas_p"])}</p></div></section>
+    body = f'''<section class="hero small"><div class="wrap">{crumb_html(path, crumb)}<h1>{e(h1)}</h1><p class="lead">{e(lead2)}</p></div></section>
+{trust_html(lang)}
 <section class="band"><div class="wrap">{area_lists(path, lang)}<p class="sub">{e(note)}</p></div></section>'''
     page(path, lang, title, desc, body, alt=(T["nl"]["areas"], T["fr"]["areas"]), schema=[crumbs(crumb)])
 
