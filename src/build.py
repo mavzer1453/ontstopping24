@@ -461,7 +461,7 @@ def reel_video(path, lang):
             f'controls muted loop playsinline preload="none" aria-label="{e(r["name"])}"></video>')
 def video_schema(lang):
     r = REEL[lang]
-    return {"@type": "VideoObject", "name": r["name"], "description": r["desc"], "uploadDate": "2026-11-30",
+    return {"@type": "VideoObject", "name": r["name"], "description": r["desc"], "uploadDate": "2026-11-30T20:00:00+01:00",
             "thumbnailUrl": SITE + "/assets/reel-" + lang + ".jpg", "contentUrl": SITE + "/assets/reel-" + lang + ".mp4",
             "duration": "PT22S", "inLanguage": T[lang]["lang"], "publisher": {"@id": BIZ_ID}}
 
